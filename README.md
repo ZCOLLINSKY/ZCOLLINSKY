@@ -1,8 +1,8 @@
 # Zach Collins
 
-**Founder & developer of [LightDeck](https://www.lightdeck.tech/) · Owner of [Evening Glow](https://www.eveningglowllc.com/) · U.S. Army veteran**
+**Builder of things · Owner, [Evening Glow](https://www.eveningglowllc.com/) · Software Developer**
 
-I run Evening Glow, an outdoor-lighting business in Central Kentucky, and I’m building LightDeck around the planning, pricing, and proposal work I do in the field. I’ve used LightDeck on real projects and to help win paid lighting jobs.
+I’m Zach. I own and operate Evening Glow, a premium outdoor lighting and audio design and installation business in Central Kentucky. I’m also a software developer. Some of what I build comes straight out of the work I do at Evening Glow. I’ve used my own software to put together proposals, including one for a stadium job I closed for over $30,000.
 
 ## LightDeck
 
