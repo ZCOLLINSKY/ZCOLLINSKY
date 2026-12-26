@@ -1,43 +1,32 @@
 # Zach Collins
 
-**Independent Software Engineer | Backend & full-stack • applied AI • technical operations**  
-Lexington, Kentucky · U.S. Army veteran · former freight operations supervisor
+I build software for contractors and use it in the field. I run Evening Glow, an outdoor lighting company in Kentucky. I built [LightDeck](https://www.lightdeck.tech/try) to turn a site photo, fixture choices and my own prices into a proposal. I’ve used my own software to put together proposals, including one for a stadium job I closed for over $30,000.
 
-I’m an independent software engineer focused on real operational problems. I have four years of coding and automation experience independently and on the job, including 2+ years of hands-on independent software engineering. I use AI coding agents in my workflow, and I take responsibility for product decisions, architecture, review, and release validation.
+[Compare two sample quotes](https://www.lightdeck.tech/try) · [Read the developer guide](https://aroundlex.com/developers) · [Explore the system design](https://github.com/ZCOLLINSKY/lightdeck-architecture)
 
-## Start here: inspect my work
+## A customer paid. Why didn’t the receipt arrive?
 
-| If you want to see... | Open this | What it demonstrates |
-|---|---|---|
-| A real, customer-facing product | [LightDeck sample workflow](https://www.lightdeck.tech/try) | Field capture, measurement, pricing, customer approval, invoicing. Free open beta; sample is fictional and requires no account. |
-| How I design and review a backend | [LightDeck architecture and CI](https://github.com/ZCOLLINSKY/lightdeck-architecture) | Serverless application architecture, decisions, AI ownership boundaries, test strategy and release runbooks. Dated public extract, not current full private source. |
-| Actual database design and SQL | [PostgreSQL production patterns](https://github.com/ZCOLLINSKY/supabase-production-patterns) | Transaction workflows, repeat-safe writes and durable receipts. Each sample retains its documented implementation status; not all migrations have a production receipt. |
-| Live typed API and developer documentation | [Around Lex developers](https://aroundlex.com/developers) | REST/OpenAPI, source-checked data, explicit uncertainty, pagination and read-only MCP. |
-| A national data application | [Bourbon Daybook](https://bourbondaybook.com/) | Next.js, React and TypeScript, date-aware planning, structured data and source provenance. |
+I would start with two questions. Did the payment update commit? If it did, which follow-up tasks are still pending?
 
-## Engineering work you can inspect directly
+In the [LightDeck payment design](https://github.com/ZCOLLINSKY/lightdeck-architecture#money-path), a worker claims a Stripe event for a limited time. That lets another worker tell whether the event is finished, still being handled or ready to pick up again.
 
-| Problem | Approach | Public evidence |
-| --- | --- | --- |
-| A request can retry after losing its response | Repeat-safe proposal creation | [Idempotent proposal creation](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-proposal-create-idempotency.sql) |
-| Serverless workers need a shared usage limit | Atomic PostgreSQL usage ledger | [Rate-limit RPC](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-durable-rate-limit-ledger.sql) |
-| Webhooks can arrive concurrently or be retried | Bounded event claims and durable completion state | [Webhook claims](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-stripe-event-claims.sql) |
-| A crash can happen after state is committed | Record pending effects alongside the state change | [Outbox pattern](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-15-invoice-effect-outbox.sql) |
-| AI output must not silently become business truth | Structured facts, constrained proposals, validation and human review | [AI architecture decisions](https://github.com/ZCOLLINSKY/lightdeck-architecture/blob/main/docs/ai-runtime-architecture.md) |
+The same update that marks the invoice paid also records the pending work. If a worker stops there, the next one can find the unfinished task. The [event claim](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-stripe-event-claims.sql#L108-L138), [invoice outbox](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-15-invoice-effect-outbox.sql) and [follow-up leases](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-17-invoice-effect-lease.sql) cover different parts of that recovery.
 
-| Database access must stay scoped | Explicit grants, row-level security and constraints | [Database access boundaries](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-public-schema-lockdown.sql) |
+## What else can you inspect?
 
-The SQL and architecture samples are dated public extracts. Each retains its implementation status; a design sample is not proof of a current production deployment.
+| Question | Where to look |
+| --- | --- |
+| What if a proposal saves but the connection drops? | [PostgreSQL function](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-proposal-create-idempotency.sql#L93-L143). A retry with the same account and request ID gets the original token. Two edits with different IDs can target the same version. The second lock serializes the edits so the function can reject a second successor. |
+| Who controls a quote? | [AI design](https://github.com/ZCOLLINSKY/lightdeck-architecture#ai-boundary) and [agent guide](https://www.lightdeck.tech/agents). Models can suggest a layout. The contractor sets prices and approves sending. |
+| How do I check a release? | [Browser and API checks](https://github.com/ZCOLLINSKY/lightdeck-architecture#tests-and-gate) and [rollback guide](https://github.com/ZCOLLINSKY/lightdeck-architecture/blob/main/docs/incident-rollback.md). Verify the serving version and check for a database change before reverting code. |
+| How can a developer verify a date? | In [one live Around Lex event](https://aroundlex.com/api/v1/events?limit=1), compare `occurrences` and `checkedAt`. Follow `source` to the original listing. [OpenAPI schema](https://aroundlex.com/api/v1/openapi.json) · [MCP setup](https://github.com/aroundlex/mcp). |
 
 ## How I work
 
-- **Backend and integrations:** Python, JavaScript/TypeScript, Node.js, REST, SQL, PostgreSQL/Supabase, serverless and webhooks.
-- **Quality and delivery:** Git/GitHub, GitHub Actions, Playwright, API contracts, Vitest and independent review. LightDeck's release process uses desktop, phone and tablet acceptance and tracks failures and skips explicitly rather than equating a green check with readiness. Familiar with Grafana Labs and Sentry.
-- **AI engineering:** Claude Code, Codex, LLM APIs, structured outputs, tool workflows, human review and evaluation. Around Lex and Daybook have a 2,000-case synthetic evaluation corpus, not 2,000 verified production successes.
-- **Operations and customers:** Ran 30–50-person freight shifts at UPS Freight/TForce Freight and own [Evening Glow](https://www.eveningglowllc.com/), the field-service business that inspired LightDeck. I used my software to prepare a proposal for a $30,000+ stadium job. I understand the operational consequence of inaccurate or incomplete software.
+I use JavaScript and PostgreSQL for LightDeck, TypeScript for Around Lex and [Bourbon Daybook](https://bourbondaybook.com/), and Python for internal automation. I define requirements, use coding agents for implementation, review the changes and decide what ships.
 
-## About the repositories
+I’m a U.S. Army veteran. Leading freight shifts of 30–50 people taught me to leave the next person enough information to pick up an unfinished job.
 
-Core product repositories and internal agent dashboards remain private. Public samples are intentionally curated, with customer data, credentials and private project material excluded. I can explain the system and my own contributions, including how AI assistance is verified. A sample is not evidence of a specific migration having shipped unless its documented receipt confirms it.
+The application code stays private. The public [architecture notes](https://github.com/ZCOLLINSKY/lightdeck-architecture) are dated snapshots. The [SQL repository](https://github.com/ZCOLLINSKY/supabase-production-patterns) explains which migrations have deployment records.
 
-[Personal website](https://zachcollins.me/) · [LinkedIn](https://linkedin.com/in/zachcollins-ky) · [GitHub](https://github.com/ZCOLLINSKY)
+[Portfolio](https://zachcollins.me/) · [LinkedIn](https://www.linkedin.com/in/zachcollins-ky/) · [Usage limits](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-durable-rate-limit-ledger.sql) · [Database permissions](https://github.com/ZCOLLINSKY/supabase-production-patterns/blob/main/sql/2026-07-16-public-schema-lockdown.sql)
